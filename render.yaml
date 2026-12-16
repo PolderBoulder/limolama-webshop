@@ -1,0 +1,25 @@
+# Render Blueprint: online testversie (demomodus) met blijvende schijf voor database en uploads.
+services:
+  - type: web
+    name: limolama-test
+    runtime: docker
+    plan: starter            # schijf vereist een betaald plan
+    region: frankfurt
+    healthCheckPath: /api/health
+    disk:
+      name: limolama-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: APP_MODE
+        value: demo
+      - key: PAYMENT_PROVIDER
+        value: demo
+      - key: DATA_DIR
+        value: /data
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false          # Render vraagt hier zelf een waarde voor
+      - key: SITE_URL
+        sync: false          # bijv. https://limolama-test.onrender.com
