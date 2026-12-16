@@ -1,22 +1,21 @@
-# Render Blueprint: online testversie (demomodus) met blijvende schijf voor database en uploads.
+# Render Blueprint: gratis online testversie (demomodus).
+# Let op: het gratis plan heeft geen blijvende schijf. Bestellingen, uploads en wijzigingen in het beheer
+# verdwijnen bij elke herstart en de demodata wordt opnieuw aangemaakt. De site slaapt na inactiviteit.
+# Voor een blijvende testversie: plan starter + disk (zie README).
 services:
   - type: web
     name: limolama-test
     runtime: docker
-    plan: starter            # schijf vereist een betaald plan
+    plan: free
     region: frankfurt
     healthCheckPath: /api/health
-    disk:
-      name: limolama-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
       - key: APP_MODE
         value: demo
       - key: PAYMENT_PROVIDER
         value: demo
       - key: DATA_DIR
-        value: /data
+        value: /tmp/limolama-data
       - key: SESSION_SECRET
         generateValue: true
       - key: ADMIN_PASSWORD

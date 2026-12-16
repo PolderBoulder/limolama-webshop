@@ -46,8 +46,10 @@ scripts/e2e.mjs  end-to-end rooktest
 ## Online testversie (Render)
 
 1. Log in op [render.com](https://render.com) met GitHub en kies **New → Blueprint**.
-2. Selecteer de repo `limolama-webshop`; Render leest `render.yaml` (Docker, regio Frankfurt, 1 GB schijf op `/data`).
+2. Selecteer de repo `limolama-webshop`; Render leest `render.yaml` (Docker, regio Frankfurt, gratis plan).
 3. Vul `ADMIN_PASSWORD` in (sterk wachtwoord) en `SITE_URL` (de URL die Render toont, bijv. `https://limolama-test.onrender.com`).
 4. Na de deploy: open de URL. De testversie draait in demomodus (testbetalingen, `noindex`).
+
+**Gratis plan:** geen blijvende opslag. Bestellingen en wijzigingen verdwijnen bij een herstart en de site slaapt na een kwartier zonder bezoek (eerste bezoek daarna duurt even). Wil je dat data bewaard blijft, zet dan `plan: starter`, voeg een `disk` met `mountPath: /data` toe en zet `DATA_DIR` op `/data`.
 
 Andere hosts met een Docker-image en een blijvend volume (Railway, Fly.io) werken ook: zet `DATA_DIR` op het volume.
