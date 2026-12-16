@@ -80,9 +80,9 @@ CREATE INDEX IF NOT EXISTS idx_items_order ON order_items(order_id);
 `;
 
 function seed(db: Database.Database) {
-  const has = db.prepare("SELECT COUNT(*) AS n FROM products").get() as { n: number };
-  if (has.n > 0) return;
   const tx = db.transaction(() => {
+    const has = db.prepare("SELECT COUNT(*) AS n FROM products").get() as { n: number };
+    if (has.n > 0) return;
     const insM = db.prepare(`INSERT INTO materials (slug,name,texture,color_hex,engrave_hex,thickness_mm,description,care,approved,can_cut) VALUES (?,?,?,?,?,?,?,?,?,?)`);
     for (const m of SEED_MATERIALS) insM.run(m.slug, m.name, m.texture, m.colorHex, m.engraveHex, m.thicknessMm, m.description, m.care, m.approved ? 1 : 0, m.canCut ? 1 : 0);
     const matId = new Map((db.prepare("SELECT id, slug FROM materials").all() as { id: number; slug: string }[]).map((r) => [r.slug, r.id]));
@@ -99,7 +99,7 @@ function seed(db: Database.Database) {
     for (const d of SEED_DISCOUNTS) insD.run(d.code, d.type, d.value, d.minOrderCents, d.maxUses);
     db.prepare(`INSERT OR REPLACE INTO settings (key,value) VALUES ('pricing', ?)`).run(JSON.stringify(DEFAULT_SETTINGS));
   });
-  tx();
+  tx.immediate();
 }
 
 const g = globalThis as unknown as { __limolamaDb?: Database.Database };
@@ -107,7 +107,8 @@ const g = globalThis as unknown as { __limolamaDb?: Database.Database };
 export function db(): Database.Database {
   if (!g.__limolamaDb) {
     fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-    const conn = new Database(path.join(DATA_DIR, "limolama.db"));
+    const conn = new Database(path.join(DATA_DIR, "limolama.db"), { timeout: 10000 });
+    conn.pragma("busy_timeout = 10000");
     conn.exec(SCHEMA);
     seed(conn);
     g.__limolamaDb = conn;
