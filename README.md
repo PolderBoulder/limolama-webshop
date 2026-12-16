@@ -1,0 +1,44 @@
+# Limolama webshop · fase 1 (MVP)
+
+Webshop voor gepersonaliseerde designproducten met een interactieve personalisatiestudio, checkout, betaalkoppeling en beheeromgeving.
+
+> **Demo-omgeving.** Alle prijzen zijn voorbeeldprijzen. Productvisuals zijn gegenereerde, indicatieve weergaven. Juridische teksten zijn concepten.
+
+## Snel starten
+
+```bash
+npm install
+cp .env.example .env.local   # optioneel; zonder .env draait alles in demomodus
+npm run dev                  # http://localhost:3000
+```
+
+De database (`data/limolama.db`) wordt bij de eerste start automatisch aangemaakt en gevuld met 30 producten, 10 materialen en 2 kortingscodes (`WELKOM10`, `DEMO5`). Opnieuw beginnen: verwijder de map `data/`.
+
+- Beheer: http://localhost:3000/admin, wachtwoord `demo-admin` (alleen in demomodus)
+- Testbetaling: tijdens het afrekenen kies je "betaling geslaagd" of "mislukt"
+
+## Testen
+
+```bash
+npm run typecheck
+npm test                                              # unit tests
+npm run build && npm start &
+BASE_URL=http://localhost:3000 node scripts/e2e.mjs   # end-to-end (Chrome nodig, CHROME_PATH)
+```
+
+## Documentatie
+
+- [docs/fase1-ontwerp.md](docs/fase1-ontwerp.md): aannames, merk en design system, customer journey, sitemap, architectuur, datamodel en de gebouwde onderdelen
+- [docs/implementatieplan.md](docs/implementatieplan.md): testplan, stappen naar livegang, fase 2 en risico's
+
+## Structuur
+
+```
+app/(shop)/      storefront-pagina's
+app/admin/       beheeromgeving
+app/api/         uploads, zoeken, prijsberekening, checkout, betalingen, productie-SVG, feed
+components/      UI, Studio.tsx (ontwerpstudio), Checkout.tsx
+lib/             datamodel (db.ts), catalogus, prijzen, validatie, rendering, orders, auth
+tests/           unit tests
+scripts/e2e.mjs  end-to-end rooktest
+```
