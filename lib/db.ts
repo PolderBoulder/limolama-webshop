@@ -107,10 +107,21 @@ const g = globalThis as unknown as { __limolamaDb?: Database.Database };
 export function db(): Database.Database {
   if (!g.__limolamaDb) {
     fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-    const conn = new Database(path.join(DATA_DIR, "limolama.db"), { timeout: 10000 });
-    conn.pragma("busy_timeout = 10000");
-    conn.exec(SCHEMA);
-    seed(conn);
+    // Meerdere processen kunnen tegelijk starten (bijv. build-workers): bij SQLITE_BUSY kort wachten en opnieuw proberen.
+    let conn: Database.Database | undefined;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        conn = new Database(path.join(DATA_DIR, "limolama.db"), { timeout: 10000 });
+        conn.pragma("busy_timeout = 10000");
+        conn.exec(SCHEMA);
+        seed(conn);
+        break;
+      } catch (e) {
+        conn?.close();
+        if ((e as { code?: string }).code !== "SQLITE_BUSY" || attempt >= 20) throw e;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100 + Math.random() * 400);
+      }
+    }
     g.__limolamaDb = conn;
   }
   return g.__limolamaDb;
